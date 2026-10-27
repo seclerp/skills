@@ -13,6 +13,10 @@ skills/
 │   └── kt-add-test/       # Converts Kotlin snippets/issues into compiler testData tests
 │       ├── SKILL.md       # Core classification & execution workflow
 │       └── reference/     # Directives and testData directory mappings
+├── learning/
+│   └── explain-like-onboarding/  # Explains code as a relaxed, layered tutorial (glance / tour / deep)
+│       ├── SKILL.md              # Depth levels, question shapes, writing rules, "where next?" menu
+│       └── reference/            # Calibrated tour-level example answer
 └── prompting/
     └── create-prompt/     # Turns raw thoughts into WHAT-only briefs for planning agents
         ├── SKILL.md       # Workflow, hard rules, and brief architecture
@@ -42,6 +46,17 @@ skills/
     - **YouTrack Integration:** Can fetch issue details and derive reproduction snippets directly from YouTrack when only an issue ID is provided.
     - **Mandatory Test Regeneration:** Always runs `./gradlew generateTests` right after writing the test, so the new file is registered in the generated runners.
     - **Safety-First Gradle Gate:** Stops and requests explicit user confirmation before executing the targeted test or any other Gradle command.
+
+### Learning
+
+- **[`learning/explain-like-onboarding`](./learning/explain-like-onboarding)**
+  - **Purpose:** Explains a part of a codebase like a calm onboarding doc instead of a dense reference dump, so the user can learn it step by step and decide how deep to go.
+  - **Key Features:**
+    - **Depth Levels:** `glance` (a few plain sentences), `tour` (default: mental model plus one example, about one screen) and `deep` (edge cases, trade-offs, history); phrases like "briefly" or "deep dive" pick the level.
+    - **Question Shapes:** Separate outlines for "what is X?", "how does X work?", "why is X like this?" and "where would I change Y?".
+    - **Tutorial Writing Rules:** One concept per paragraph, idea before code, prose over bullets, one real example (preferably from test data), small code blocks, at most 3 file links collected at the end, and an explicit "what I skipped" line.
+    - **User-Controlled Depth:** Always ends with a "Want to go further?" menu (deeper / wider / why / hands-on) instead of more content; follow-ups continue without repeating.
+    - **Calibrated Example:** `reference/example-tour.md` shows the target density and tone on a real Kotlin/JS compiler lowering.
 
 ### Prompting
 
@@ -89,6 +104,22 @@ ln -sfn ~/.claude/skills/commit-changes ~/.codex/skills/commit-changes
 # Junie
 mkdir -p ~/.junie/skills
 ln -sfn ~/.claude/skills/commit-changes ~/.junie/skills/commit-changes
+```
+
+### Installing `explain-like-onboarding`
+
+```bash
+# Canonical location (e.g. for Claude Code)
+mkdir -p ~/.claude/skills
+ln -sfn ~/Pets/skills/learning/explain-like-onboarding ~/.claude/skills/explain-like-onboarding
+
+# Codex CLI
+mkdir -p ~/.codex/skills
+ln -sfn ~/.claude/skills/explain-like-onboarding ~/.codex/skills/explain-like-onboarding
+
+# Junie
+mkdir -p ~/.junie/skills
+ln -sfn ~/.claude/skills/explain-like-onboarding ~/.junie/skills/explain-like-onboarding
 ```
 
 ### Installing `create-prompt`
