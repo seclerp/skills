@@ -14,9 +14,9 @@ skills/
 │       ├── SKILL.md       # Core classification & execution workflow
 │       └── reference/     # Directives and testData directory mappings
 ├── learning/
-│   └── explain-like-onboarding/  # Explains code as a relaxed, layered tutorial (glance / tour / deep)
-│       ├── SKILL.md              # Depth levels, question shapes, writing rules, "where next?" menu
-│       └── reference/            # Calibrated tour-level example answer
+│   └── explain/           # Explains code on one screen: real example, chain, one rule
+│       ├── SKILL.md       # Hard rules, what to show per question, "I don't get it" mode
+│       └── reference/     # Two short example answers
 ├── planning/
 │   └── layers/            # Takes a task from idea to code in user-approved layers
 │       ├── SKILL.md       # Hard rules, kinds of work, step format, files, writing style
@@ -53,14 +53,14 @@ skills/
 
 ### Learning
 
-- **[`learning/explain-like-onboarding`](./learning/explain-like-onboarding)**
-  - **Purpose:** Explains a part of a codebase like a calm onboarding doc instead of a dense reference dump, so the user can learn it step by step and decide how deep to go.
+- **[`learning/explain`](./learning/explain)**
+  - **Purpose:** Explains code, a change, a bug or a concept on one screen, starting from a real example instead of a description of the system.
   - **Key Features:**
-    - **Depth Levels:** `glance` (a few plain sentences), `tour` (default: mental model plus one example, about one screen) and `deep` (edge cases, trade-offs, history); phrases like "briefly" or "deep dive" pick the level.
-    - **Question Shapes:** Separate outlines for "what is X?", "how does X work?", "why is X like this?" and "where would I change Y?".
-    - **Tutorial Writing Rules:** One concept per paragraph, idea before code, prose over bullets, one real example (preferably from test data), small code blocks, at most 3 file links collected at the end, and an explicit "what I skipped" line.
-    - **User-Controlled Depth:** Always ends with a "Want to go further?" menu (deeper / wider / why / hands-on) instead of more content; follow-ups continue without repeating.
-    - **Calibrated Example:** `reference/example-tour.md` shows the target density and tone on a real Kotlin/JS compiler lowering.
+    - **Check First:** Opens the code and follows the example through it before writing; anything unchecked is marked as a guess.
+    - **Small by Design:** At most 200 words and 3 new terms; everything else goes into a "Next" menu.
+    - **What to Show per Question:** Before and after, a chain with real values, or expected versus actual, picked by the kind of question.
+    - **"I don't get it" Mode:** Finds the unclear part, checks the claim again and shows a smaller, different example instead of repeating the text.
+    - **Writing Style:** About 80% ASD-STE100, no analogies or metaphors.
 
 ### Planning
 
@@ -122,20 +122,20 @@ mkdir -p ~/.junie/skills
 ln -sfn ~/.claude/skills/commit-changes ~/.junie/skills/commit-changes
 ```
 
-### Installing `explain-like-onboarding`
+### Installing `explain`
 
 ```bash
 # Canonical location (e.g. for Claude Code)
 mkdir -p ~/.claude/skills
-ln -sfn ~/Pets/skills/learning/explain-like-onboarding ~/.claude/skills/explain-like-onboarding
+ln -sfn ~/Pets/skills/learning/explain ~/.claude/skills/explain
 
 # Codex CLI
 mkdir -p ~/.codex/skills
-ln -sfn ~/.claude/skills/explain-like-onboarding ~/.codex/skills/explain-like-onboarding
+ln -sfn ~/.claude/skills/explain ~/.codex/skills/explain
 
 # Junie
 mkdir -p ~/.junie/skills
-ln -sfn ~/.claude/skills/explain-like-onboarding ~/.junie/skills/explain-like-onboarding
+ln -sfn ~/.claude/skills/explain ~/.junie/skills/explain
 ```
 
 ### Installing `layers`
