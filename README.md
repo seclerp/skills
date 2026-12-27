@@ -17,6 +17,10 @@ skills/
 │   └── explain-like-onboarding/  # Explains code as a relaxed, layered tutorial (glance / tour / deep)
 │       ├── SKILL.md              # Depth levels, question shapes, writing rules, "where next?" menu
 │       └── reference/            # Calibrated tour-level example answer
+├── planning/
+│   └── layers/            # Takes a task from idea to code in user-approved layers
+│       ├── SKILL.md       # Hard rules, kinds of work, step format, files, writing style
+│       └── reference/     # One file per layer and per kind of work, index template, example
 └── prompting/
     └── create-prompt/     # Turns raw thoughts into WHAT-only briefs for planning agents
         ├── SKILL.md       # Workflow, hard rules, and brief architecture
@@ -57,6 +61,18 @@ skills/
     - **Tutorial Writing Rules:** One concept per paragraph, idea before code, prose over bullets, one real example (preferably from test data), small code blocks, at most 3 file links collected at the end, and an explicit "what I skipped" line.
     - **User-Controlled Depth:** Always ends with a "Want to go further?" menu (deeper / wider / why / hands-on) instead of more content; follow-ups continue without repeating.
     - **Calibrated Example:** `reference/example-tour.md` shows the target density and tone on a real Kotlin/JS compiler lowering.
+
+### Planning
+
+- **[`planning/layers`](./planning/layers)**
+  - **Purpose:** Takes a coding task from idea to code in four layers (align → design → plan → build), so the user makes every important decision before the code exists and only names and style are left for code review.
+  - **Key Features:**
+    - **Approval Gate:** Stops after every step; a question or "ok, but…" is not approval. Steps with nothing to decide are merged, so there are no empty "ok"s.
+    - **Kinds of Work:** Separate first layers for features, bug fixes (reproduce → cause → where to fix), refactoring and research; bug fixes open the design layer only if the structure changes.
+    - **Skeleton as a Contract:** The design layer ends with approved types, signatures, files and flow; the build layer may not add public items, files or dependencies outside it.
+    - **Fresh-Session Handoff:** All decisions live in `.work/<task>/index.md`, so a new agent continues from zero with `/layers`; the folder is deleted after the merge.
+    - **Learned Questions:** A fundamental problem found in review becomes a new mandatory question for the design layer.
+    - **Writing Style:** About 80% ASD-STE100, one screen per step, one example through all layers.
 
 ### Prompting
 
@@ -120,6 +136,25 @@ ln -sfn ~/.claude/skills/explain-like-onboarding ~/.codex/skills/explain-like-on
 # Junie
 mkdir -p ~/.junie/skills
 ln -sfn ~/.claude/skills/explain-like-onboarding ~/.junie/skills/explain-like-onboarding
+```
+
+### Installing `layers`
+
+```bash
+# Canonical location (e.g. for Claude Code)
+mkdir -p ~/.claude/skills
+ln -sfn ~/Pets/skills/planning/layers ~/.claude/skills/layers
+
+# Codex CLI
+mkdir -p ~/.codex/skills
+ln -sfn ~/.claude/skills/layers ~/.codex/skills/layers
+
+# Junie
+mkdir -p ~/.junie/skills
+ln -sfn ~/.claude/skills/layers ~/.junie/skills/layers
+
+# Keep task files out of git in every repository
+echo '.work/' >> ~/.config/git/ignore
 ```
 
 ### Installing `create-prompt`
