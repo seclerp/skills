@@ -26,6 +26,6 @@ its cause.**
 ## After layer 1
 
 - Open layer 2 only if the fix adds or changes a type, a public signature, a file, a dependency or
-  the flow. Otherwise write the reason in `index.md` under "Skipped".
+  the flow, or if it is longer than about 100 lines. Otherwise write the reason in `index.md` under "Skipped".
 - Layer 3 is one part. The reproduction becomes a regression test in it.
 - If the plan has one part and no new decisions, do not stop after it. Step 3 already approved it.

@@ -20,6 +20,6 @@ Goal: change the shape of the code and keep its behaviour.
 
 ## Other layers
 
-- **Layer 2 is the main one.** Show the skeleton before and after, side by side or as a diff.
+- **Layer 2 is the main one.** Show the tree before and after, side by side or as a diff.
 - **Layer 3:** the tests pass after each part. Do not mix moved code and changed code in one part.
 - If you find a bug, do not fix it in silence. Add it to "Later" in `index.md` and tell the user.

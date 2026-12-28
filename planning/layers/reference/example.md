@@ -49,35 +49,68 @@ User: 1
 
 ## Layer 2, step 1, with a correction
 
-> **Layer 2 of 4: design. Step 1 of 4: the skeleton**
+> **Layer 2 of 4: design. Step 1 of 3: the shape**
 > parse → [resolve → compile → run]
 >
-> Layer 1 said what we do. This is the shape of the code:
+> Layer 1 said what we do. This is the code, `+` is new:
 >
-> ```rust
-> // kbox-core: reads LIBRARY lines. Does not use the network.
-> fn parse_libraries(snippet: &str) -> Result<Vec<LibraryId>, Error>;
->
-> // kbox-libraries, new crate: finds and downloads.
-> fn resolve(ids: &[LibraryId], target: CompilerTarget, …) -> Result<Vec<PathBuf>, LibrariesError>;
+> ```text
+> kbox-core
+> + LibraryId               name and version of a library
+> + parse_libraries         reads LIBRARY lines, does not use the network
+> kbox-libraries (new crate)
+> + resolve                 entry: library names in, files out
+> +   collect               walks the dependencies, reads each `.module`
+> +   pick_versions         one version of each library, the higher one wins
+> +   download              into `.partial`, then renames
+> + LibrariesError
+> kbox-compiler
+>   JvmOutput               gets `libraries`
 > ```
 >
-> **D5. The program needs the same files when it runs. How do they get there?**
-> 1. In the compile result (recommended): `struct JvmOutput { main_jar, jars, libraries }`
-> 2. As a parameter of `run`.
+> **Failure:** each function returns `Result<_, LibrariesError>`. The first error stops the work, and the
+> Log shows it.
+>
+> What do you want to change: a name, the structure, or how it fails?
 
-User: No, 2. Compilation must not know how the program runs.
+User: Compilation must not know how the program runs. And show all errors, not only the first.
 
 > ```diff
-> - struct JvmOutput { main_jar, jars, libraries }
-> + struct JvmOutput { main_jar, jars }              // as today
-> - fn run(output, jvm_stdlib, out)
-> + fn run(output, jvm_stdlib, jvm_libraries, out)
+> - JvmOutput               gets `libraries`
+> + run                     gets `jvm_libraries`
+> - collect -> Result<Vec<Library>, LibrariesError>
+> + collect -> Result<Vec<Library>, Vec<LibrariesError>>
 > ```
+>
+> Saved as a code rule: "Report all errors of one run."
 >
 > Is this right?
 
 User: Yes.
+
+## Layer 2, step 3
+
+> **Layer 2 of 4: design. Step 3 of 3: real code**
+> parse → [resolve] → compile → run
+>
+> This is the hardest function. All the other code will look like this:
+>
+> ```rust
+> fn pick_versions(found: Vec<Library>) -> Vec<Library> {
+>     let mut picked: BTreeMap<String, Library> = BTreeMap::new();
+>     for library in found {
+>         match picked.get(&library.name) {
+>             Some(other) if other.version >= library.version => {}
+>             _ => { picked.insert(library.name.clone(), library); }
+>         }
+>     }
+>     picked.into_values().collect()
+> }
+> ```
+>
+> What would you correct here at review?
+
+User: ok
 
 ## Layer 2, end
 

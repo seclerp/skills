@@ -1,43 +1,65 @@
 # Layer 4. Build
 
-Goal: code that matches the decisions. The user reads the diff quickly, because the types, the files
-and the flow are already known.
+Goal: code that matches the decisions. The user reads the diff quickly, because they have already seen
+the types, the methods and the style.
 
 ## Write
 
-1. Do the parts in order. Do not stop between parts.
-2. After each part, run its "Done when" check. Then mark the part in `index.md`, so a new session can
-   continue from there.
-3. Follow the rules of the project. Commit only if the user or the project rules say so.
+1. Do not write the code yourself. Give each part, in order, to a subagent on a cheaper model
+   than yours. This skill asks for it, so you need no other permission.
+2. The subagent gets the part file from `3-plan/`, `index.md` and `2-design/`. Do not give it the chat.
+   It solves local coding problems itself. If it has to guess behaviour, the plan has a gap: fix the
+   plan first.
+3. Tell it to follow the project rules and the `Code rules`, to copy the style of the code in
+   `2-design/3-sample`, and not to commit. It must stop and report if one of the cases below happens. It
+   cannot ask the user. You ask.
+4. After each part, do these checks yourself, with commands:
+   - "Done when" passes.
+   - **Size:** count the added lines with `git diff --numstat` and compare them with the part file.
+   - **Shape:** list the types and files in the diff and compare them with `Names`.
+5. If a check fails, stop before the next part. If all pass, mark the part in `index.md` and go on
+   without a stop, so a new session can continue from there.
+6. Commit only if the user or the project rules say so.
 
 **Stop and ask if:**
 - a decision does not work in the real code;
-- you need something that is not in the skeleton: a public type or function, a file, a dependency, or
-  a new place that branches on the case;
-- the code grows more than a third over the plan;
+- you need a type, a file or a dependency that is not in the design;
+- the code grows more than a third over the plan. Say what grew, and offer a simpler way;
 - a test can pass only if the behaviour changes.
 
-Small private functions are fine. Decide small things yourself and put them in the report.
+Nothing else is a reason to stop. Decide it and put it in the report. If you have more than one question,
+finish what does not depend on the answers, then ask all of them at once.
 
 ## Check
 
-Start one subagent with a clean context. This skill asks for it, so you need no other permission.
-Give it `index.md`, `2-design/`, and the diff. Do not give it the chat. It answers:
+Start two subagents with a clean context, on a smarter model than the writer's: yours or better. This
+skill asks for it, so you need no other permission. Neither of them wrote the code. Do not give them the
+chat. One reviewer for both jobs finds bugs and forgets the design, so keep the jobs apart.
 
-1. Is each decision and assumption in the code?
-2. What is in the code but not in the skeleton?
-3. Which test would not fail if the code were broken?
-4. Can something be removed or made simpler?
+**Reviewer 1: the design.** It gets `index.md`, `2-design/`, the project rules and the diff. It returns:
+1. A table with every decision, assumption, name and code rule: the `file:line` that follows it, or
+   "broken", or "not used". "Yes" without a line is not an answer.
+2. Everything in the code that the design does not show: types, methods, ways to return a failure,
+   placeholders, habits that repeat.
+3. What the author of these decisions would object to, and what can be removed or made simpler.
 
-Fix what it finds. If you cannot start a subagent, do the check yourself and say so in the report.
+**Reviewer 2: the behaviour.** It gets the same and the plan. It returns:
+1. Cases where the code does the wrong thing.
+2. Tests that would not fail if the code were broken.
+
+Check each finding. A broken decision or rule: the writer fixes it everywhere, not only on that line.
+Something that the design does not show: remove it, or put it in the report. Never drop such a finding in
+silence. Then run the checks of each part again.
+If you cannot start a subagent or choose its model, do the closest thing and say so in the report.
 
 ## Report: `4-build/report.md`
 
-Show it in the chat, on one screen:
+Show it in the chat, on one screen, **before** you open a PR or call the work ready:
 
 ```text
 Decisions: 9 of 9 done.
-Outside the skeleton: 0 items.
+Not in the design: 1
+  - DownloadLock, a new class. Two downloads of one file broke the file.
 Decided without you: 1
   - The Log was silent during a download. Now it says "Downloading 2 libraries".
 Size: 560 code, 340 tests. Plan: 530 and 350.
@@ -46,23 +68,28 @@ Not checked: Windows.
 Read with care: resolve(). It picks versions.
 ```
 
+- Collect "Not in the design" and "Decided without you" from the reports of all subagents. Leave none out.
 - "Read with care" names 1 to 3 places where a mistake is expensive: data loss, access rights, public
-  API, hard logic.
+  API, hard logic. The user has seen the code of each in layer 2. If not, layer 2 missed it: say so.
 - Say what failed or was not checked. Never leave it out.
 
 ## Review
 
-- **Names and style:** fix them.
-- **Something fundamental:** this is a gap in layer 2, not only in the code. Go back, decide it with
-  the user, then fix the code. Offer to add the missing question to "Learned questions" in
-  `2-design.md`, so the next task asks it early.
+A correction by the user is a rule, not a request for one line.
+
+1. Write it to `index.md` under `Code rules`.
+2. Fix every place in the branch that breaks it, in one go. Then look for the next thing of the same kind
+   and fix that too, before the user finds it.
+3. If it is about structure or behaviour, layer 2 missed it. Show the new shape first, then fix the code.
+   Add the missing question to "Learned questions" in `2-design.md` and say so in one line. Use general
+   words, with no names from the project.
 
 ## Clean up
 
 Do this only when the user says the task is done. If there is a PR, check that it is merged.
 
 1. Find decisions that will matter later. Offer a place for each: `README`, `docs/`, `AGENTS.md`, or
-   an issue for each item in "Later".
+   an issue for each item in "Later". `Code rules` usually belong in `AGENTS.md`.
 2. Show the list and wait for approval. `.work` is not in git, so a deleted file cannot come back.
 3. Save what the user approved. Then delete `.work/<task>/`. Do not touch other tasks.
 4. If `.work` is now empty, delete it too.

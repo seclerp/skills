@@ -11,13 +11,13 @@ user-invocable: true
 
 # Layers
 
-The user makes every important decision before the code exists, in small steps.
-At code review, only names and style should be left to discuss.
+The user sees the shape of all the code before it exists, in small steps, and corrects it there.
+Code review must hold no surprises: no class, no way to handle errors and no habit they have not seen.
 
 | Layer | Question it answers | Instructions |
 |---|---|---|
 | 1. Align | What do we do, and why? | `reference/kinds/<kind>.md` |
-| 2. Design | What shape does the code have? | `reference/2-design.md` |
+| 2. Design | What shape does the code have, outside and inside? | `reference/2-design.md` |
 | 3. Plan | What does the agent do, part by part? | `reference/3-plan.md` |
 | 4. Build | Does the code match the decisions? | `reference/4-build.md` |
 
@@ -27,7 +27,8 @@ Read only the file of the current layer.
 
 1. **Stop after every step.** Continue only when the user approves. Approval is "ok", "yes", "next",
    or a picked option. A question, a change request or "ok, but…" is not approval: answer it or
-   change the step, then show the step again.
+   change the step, then show the step again. An answer to one point approves only that point. Silence
+   about the rest is not approval: ask about it again.
 2. **Do not change project code before layer 4.** Put experiments and reproductions in the task
    folder or in a temporary git worktree. Leave the user's working tree clean.
 3. **A step exists only if the user has something to decide or correct.** Merge a step with nothing
@@ -35,9 +36,14 @@ Read only the file of the current layer.
 4. **Do not decide for the user in silence.** Ask about anything that is costly to change later.
    Decide the rest yourself, write it down as an assumption (A1, A2…), and show the list at the end
    of the layer.
-5. **Go back when a decision breaks.** If a lower layer shows that a decision is wrong or missing,
+5. **Only the chat counts.** The user does not read `.work`. A choice that is only in a file or in the
+   report of a subagent is not approved. Show it in the chat, or do not make it.
+6. **Go back when a decision breaks.** If a lower layer shows that a decision is wrong or missing,
    stop. Name the decision, show what broke, and ask. Do not work around it.
-6. **Each decision has one home: `index.md`.** Other files refer to its ID (D1, D2…). When a decision
+7. **The user sees every new type and file before it is in the code**, also internal and nested ones. They
+   are in the tree of layer 2, and the question under it asks about names. A type or a file that was not
+   there needs a question. A new method does not: put it in the report. Helpers and tests are free.
+8. **Each decision has one home: `index.md`.** Other files refer to its ID (D1, D2…). When a decision
    changes, update `index.md`, redo each step that uses it, and show the user only the difference.
 
 ## Commands
@@ -73,7 +79,7 @@ Plan mode blocks writes to `.work`. If it is on, ask the user to turn it off.
 | Kind | Layer 1 | Layer 2 | Layer 3 |
 |---|---|---|---|
 | `feature` | task → flow → scope | full | full |
-| `bug` | reproduce → cause → where to fix | only if types, files or flow change | one part |
+| `bug` | reproduce → cause → where to fix | only if types, files or flow change, or the fix is large | one part |
 | `refactor` | pain → what must not change → scope | full, before and after | tests pass after each part |
 | `research` | question → facts → answer | none | none |
 
@@ -88,10 +94,10 @@ Show the step in the chat. The user asked for this detail by using the skill,
 so do not hide it in a file. One step is at most one screen: about 40 lines.
 
 ```text
-**Layer 2 of 4: design. Step 3 of 4: edge cases**
+**Layer 2 of 4: design. Step 2 of 3: edge cases**
 parse → [resolve] → compile → run
 
-Step 2 showed where the code lives. Now: what can go wrong.
+Step 1 showed the shape of the code. Now: what can go wrong.
 
 <one table, diagram or code block that shows it>
 
@@ -116,13 +122,14 @@ See `reference/example.md` for the right density. Read only the part for the cur
 .work/<task>/
   index.md               where we are, all decisions, what is next
   1-align/1-task.md      one file per step
-  2-design/1-skeleton.md
+  2-design/1-shape.md
   3-plan/1-<part>.md     one file per part of the code
   4-build/report.md
 ```
 
 - Write a step file before you show the step. After each answer, update it and `index.md`.
 - A step file holds what the user saw, plus facts the next agent needs: paths, lines, commands.
+  A choice is not a fact. If the file has one that the chat did not show, show it.
 - Test: a new agent that reads only `index.md` knows what to do next.
 
 ## Writing

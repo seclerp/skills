@@ -15,7 +15,15 @@ D1. <What the user decided, in one sentence.> (1-align/1-task)
 
 ## Assumptions
 
-A1. <What the agent decided.> (2-design/4-hard-parts) <approved | not shown yet>
+A1. <What the agent decided.> (2-design/2-edge-cases) <approved | not shown yet>
+
+## Names
+
+- `<Name>`: <what it does> <approved | not approved yet>
+
+## Code rules
+
+- <How the user wants the code to look, from their corrections. Applies to all code of the task.>
 
 ## Skipped
 
