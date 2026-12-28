@@ -36,6 +36,10 @@ Start two subagents with a clean context, on a smarter model than the writer's: 
 skill asks for it, so you need no other permission. Neither of them wrote the code. Do not give them the
 chat. One reviewer for both jobs finds bugs and forgets the design, so keep the jobs apart.
 
+Start both at the same time. First save the diff to a file and make two copies of the code outside the
+project, one for each reviewer. A reviewer reads and runs only its own copy. So the writer can fix the
+project while they work.
+
 **Reviewer 1: the design.** It gets `index.md`, `2-design/`, the project rules and the diff. It returns:
 1. A table with every decision, assumption, name and code rule: the `file:line` that follows it, or
    "broken", or "not used". "Yes" without a line is not an answer.
@@ -45,11 +49,18 @@ chat. One reviewer for both jobs finds bugs and forgets the design, so keep the 
 
 **Reviewer 2: the behaviour.** It gets the same and the plan. It returns:
 1. Cases where the code does the wrong thing.
-2. Tests that would not fail if the code were broken.
+2. Tests that would not fail if the code were broken. To find them, it breaks the code in many places and
+   runs the tests on each. Tell it to do this once, in the background and in one more copy, while it
+   checks other things. It lists every break that no test caught, and marks the ones it has no input for
+   as "not confirmed". It does not start a second run to confirm them.
+
+**Do not wait for the second report.** When one reviewer is done, send its findings to the writer at once.
+Send the findings of the other one when they come. The code may have changed by then, so first check that
+each finding still holds.
 
 Check each finding. A broken decision or rule: the writer fixes it everywhere, not only on that line.
 Something that the design does not show: remove it, or put it in the report. Never drop such a finding in
-silence. Then run the checks of each part again.
+silence. When the findings of both reviewers are fixed, run the checks of each part again.
 If you cannot start a subagent or choose its model, do the closest thing and say so in the report.
 
 ## Report: `4-build/report.md`
@@ -72,6 +83,14 @@ Read with care: resolve(). It picks versions.
 - "Read with care" names 1 to 3 places where a mistake is expensive: data loss, access rights, public
   API, hard logic. The user has seen the code of each in layer 2. If not, layer 2 missed it: say so.
 - Say what failed or was not checked. Never leave it out.
+
+## CI
+
+After each push, do not make the user wait for CI.
+
+1. Start the wait for CI as a background command.
+2. Answer the user at once and say that CI is still running. Do not call it passed.
+3. When CI ends, say the result in one line. If it failed, find the cause and fix it.
 
 ## Review
 
